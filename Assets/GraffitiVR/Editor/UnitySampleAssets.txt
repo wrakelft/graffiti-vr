@@ -1,3 +1,8 @@
+com.unity.xr.hands|HandVisualizer/Models/LeftHand.fbx|Assets/Samples/XR Hands/1.7.2/HandVisualizer/Models/LeftHand.fbx
+com.unity.xr.hands|HandVisualizer/Models/LeftHandAndroidXR.fbx|Assets/Samples/XR Hands/1.7.2/HandVisualizer/Models/LeftHandAndroidXR.fbx
+com.unity.xr.hands|HandVisualizer/Models/RightHand.fbx|Assets/Samples/XR Hands/1.7.2/HandVisualizer/Models/RightHand.fbx
+com.unity.xr.hands|HandVisualizer/Models/RightHandAndroidXR.fbx|Assets/Samples/XR Hands/1.7.2/HandVisualizer/Models/RightHandAndroidXR.fbx
+com.unity.xr.interaction.toolkit|Hands Interaction Demo/Textures/CombinedFingerIndexHighlight.png|Assets/Samples/XR Interaction Toolkit/3.3.2/Hands Interaction Demo/Textures/CombinedFingerIndexHighlight.png
 com.unity.xr.interaction.toolkit|Starter Assets/DemoSceneAssets/Sprites/Forward.png|Assets/Samples/XR Interaction Toolkit/3.3.2/Starter Assets/DemoSceneAssets/Sprites/Forward.png
 com.unity.xr.interaction.toolkit|Starter Assets/DemoSceneAssets/Sprites/LegibilityMask.png|Assets/Samples/XR Interaction Toolkit/3.3.2/Starter Assets/DemoSceneAssets/Sprites/LegibilityMask.png
 com.unity.xr.interaction.toolkit|Starter Assets/DemoSceneAssets/Textures/Concrete_Normal.tif|Assets/Samples/XR Interaction Toolkit/3.3.2/Starter Assets/DemoSceneAssets/Textures/Concrete_Normal.tif

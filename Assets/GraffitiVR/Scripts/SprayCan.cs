@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
@@ -9,7 +10,7 @@ public sealed class SprayCan : MonoBehaviour
     [SerializeField] Transform aim;
     [SerializeField] Color paintColor = new(0.98f, 0.27f, 0.10f);
     [SerializeField, Min(0.1f)] float sprayRange = 1.6f;
-    [SerializeField, Min(0f)] float returnDelay = 4f;
+    [SerializeField, Min(0f)] float returnDelay = 0.35f;
 
     readonly RaycastHit[] hits = new RaycastHit[16];
     XRGrabInteractable grab;
@@ -19,6 +20,7 @@ public sealed class SprayCan : MonoBehaviour
     PaintSurface lastSurface;
     Vector2 lastUv;
     bool spraying;
+    InputAction freeHandPinch;
 
     void Awake()
     {
@@ -43,15 +45,29 @@ public sealed class SprayCan : MonoBehaviour
         grab.activated.RemoveListener(StartSpray);
         grab.deactivated.RemoveListener(StopSpray);
         CancelInvoke(nameof(ReturnHome));
+        StopHandInput();
         spraying = false;
         lastSurface = null;
     }
 
-    void PickUp(SelectEnterEventArgs _) => CancelInvoke(nameof(ReturnHome));
+    void PickUp(SelectEnterEventArgs args)
+    {
+        CancelInvoke(nameof(ReturnHome));
+        for (Transform current = args.interactorObject.transform; current != null; current = current.parent)
+        {
+            if (current.name is not ("Left Hand" or "Right Hand"))
+                continue;
+            string freeHand = current.name == "Left Hand" ? "RightHand" : "LeftHand";
+            freeHandPinch = new InputAction(binding: "<MetaAimHand>{" + freeHand + "}/indexPressed");
+            freeHandPinch.Enable();
+            break;
+        }
+    }
 
     void Release(SelectExitEventArgs _)
     {
         StopSpray(null);
+        StopHandInput();
         Invoke(nameof(ReturnHome), returnDelay);
     }
 
@@ -65,8 +81,11 @@ public sealed class SprayCan : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!spraying)
+        if (!spraying && (freeHandPinch == null || !freeHandPinch.IsPressed()))
+        {
+            lastSurface = null;
             return;
+        }
 
         var direction = (aim.position - nozzle.position).normalized;
         int hitCount = Physics.RaycastNonAlloc(nozzle.position, direction, hits,
@@ -100,10 +119,19 @@ public sealed class SprayCan : MonoBehaviour
     {
         if (grab.isSelected)
             return;
-        body.linearVelocity = Vector3.zero;
-        body.angularVelocity = Vector3.zero;
+        if (!body.isKinematic)
+        {
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+        }
         body.position = homePosition;
         body.rotation = homeRotation;
         body.Sleep();
+    }
+
+    void StopHandInput()
+    {
+        freeHandPinch?.Dispose();
+        freeHandPinch = null;
     }
 }
