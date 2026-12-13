@@ -5,6 +5,13 @@
 /[Uu]ser[Ss]ettings/
 /[Bb]uild/
 /[Bb]uilds/
+/.utmp/
+/Assets/Samples/**/*.fbx
+/Assets/Samples/**/*.fbx.meta
+/Assets/Samples/**/*.png
+/Assets/Samples/**/*.png.meta
+/Assets/Samples/**/*.tif
+/Assets/Samples/**/*.tif.meta
 /[Mm]emoryCaptures/
 /[Rr]ecordings/
 /.vs/

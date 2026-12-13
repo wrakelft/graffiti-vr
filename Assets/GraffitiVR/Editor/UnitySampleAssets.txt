@@ -1,0 +1,58 @@
+com.unity.xr.hands|HandVisualizer/Models/LeftHand.fbx|Assets/Samples/XR Hands/1.7.2/HandVisualizer/Models/LeftHand.fbx
+com.unity.xr.hands|HandVisualizer/Models/LeftHandAndroidXR.fbx|Assets/Samples/XR Hands/1.7.2/HandVisualizer/Models/LeftHandAndroidXR.fbx
+com.unity.xr.hands|HandVisualizer/Models/RightHand.fbx|Assets/Samples/XR Hands/1.7.2/HandVisualizer/Models/RightHand.fbx
+com.unity.xr.hands|HandVisualizer/Models/RightHandAndroidXR.fbx|Assets/Samples/XR Hands/1.7.2/HandVisualizer/Models/RightHandAndroidXR.fbx
+com.unity.xr.interaction.toolkit|Hands Interaction Demo/Textures/CombinedFingerIndexHighlight.png|Assets/Samples/XR Interaction Toolkit/3.3.2/Hands Interaction Demo/Textures/CombinedFingerIndexHighlight.png
+com.unity.xr.interaction.toolkit|Starter Assets/DemoSceneAssets/Sprites/Forward.png|Assets/Samples/XR Interaction Toolkit/3.3.2/Starter Assets/DemoSceneAssets/Sprites/Forward.png
+com.unity.xr.interaction.toolkit|Starter Assets/DemoSceneAssets/Sprites/LegibilityMask.png|Assets/Samples/XR Interaction Toolkit/3.3.2/Starter Assets/DemoSceneAssets/Sprites/LegibilityMask.png
+com.unity.xr.interaction.toolkit|Starter Assets/DemoSceneAssets/Textures/Concrete_Normal.tif|Assets/Samples/XR Interaction Toolkit/3.3.2/Starter Assets/DemoSceneAssets/Textures/Concrete_Normal.tif
+com.unity.xr.interaction.toolkit|Starter Assets/Models/BlinkVisual.fbx|Assets/Samples/XR Interaction Toolkit/3.3.2/Starter Assets/Models/BlinkVisual.fbx
+com.unity.xr.interaction.toolkit|Starter Assets/Models/Reticle_Torus.fbx|Assets/Samples/XR Interaction Toolkit/3.3.2/Starter Assets/Models/Reticle_Torus.fbx
+com.unity.xr.interaction.toolkit|Starter Assets/Models/UniversalController.fbx|Assets/Samples/XR Interaction Toolkit/3.3.2/Starter Assets/Models/UniversalController.fbx
+com.unity.xr.interaction.toolkit|Starter Assets/Textures/DefaultMaterial_AO.png|Assets/Samples/XR Interaction Toolkit/3.3.2/Starter Assets/Textures/DefaultMaterial_AO.png
+com.unity.xr.interaction.toolkit|XR Device Simulator/UI/Hands/Hand_Default.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Device Simulator/UI/Hands/Hand_Default.png
+com.unity.xr.interaction.toolkit|XR Device Simulator/UI/Hands/Hand_Fist.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Device Simulator/UI/Hands/Hand_Fist.png
+com.unity.xr.interaction.toolkit|XR Device Simulator/UI/Hands/Hand_Grab.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Device Simulator/UI/Hands/Hand_Grab.png
+com.unity.xr.interaction.toolkit|XR Device Simulator/UI/Hands/Hand_Open.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Device Simulator/UI/Hands/Hand_Open.png
+com.unity.xr.interaction.toolkit|XR Device Simulator/UI/Hands/Hand_Pinch.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Device Simulator/UI/Hands/Hand_Pinch.png
+com.unity.xr.interaction.toolkit|XR Device Simulator/UI/Hands/Hand_Poke.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Device Simulator/UI/Hands/Hand_Poke.png
+com.unity.xr.interaction.toolkit|XR Device Simulator/UI/Hands/Hand_Thumb.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Device Simulator/UI/Hands/Hand_Thumb.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Controller/BothControllers.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Controller/BothControllers.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Controller/ControllerLeft.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Controller/ControllerLeft.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Controller/ControllerRight.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Controller/ControllerRight.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Controller/LeftController.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Controller/LeftController.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Controller/LeftControllerOutline@2x.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Controller/LeftControllerOutline@2x.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Controller/RightController.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Controller/RightController.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Controller/RightControllerOutline@2x.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Controller/RightControllerOutline@2x.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/General/SwitchIcon.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/General/SwitchIcon.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Hands/Grab.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Hands/Grab.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Hands/Hand_Left.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Hands/Hand_Left.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Hands/Hand_Right.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Hands/Hand_Right.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Hands/Hands.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Hands/Hands.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Hands/LeftHandOutline@2x.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Hands/LeftHandOutline@2x.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Hands/LeftHandOutlineThin@2x.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Hands/LeftHandOutlineThin@2x.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Hands/Pinch.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Hands/Pinch.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Hands/Poke.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Hands/Poke.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Hands/RightHandOutline@2x.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Hands/RightHandOutline@2x.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Hands/RightHandOutlineThin@2x.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Hands/RightHandOutlineThin@2x.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Headset/HeadsetOutline.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Headset/HeadsetOutline.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Headset/HeadsetOutline@2x.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Headset/HeadsetOutline@2x.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Highlight/highlight_head.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Highlight/highlight_head.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Highlight/highlight_rect_horizontal.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Highlight/highlight_rect_horizontal.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Highlight/highlight_rect_vertical.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Highlight/highlight_rect_vertical.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Highlight/RoundedHighlight.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Highlight/RoundedHighlight.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Modes/MirrorMode@2x.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Modes/MirrorMode@2x.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Rotate/BackRotate@2x.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Rotate/BackRotate@2x.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Rotate/ForwardRotate@2x.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Rotate/ForwardRotate@2x.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Rotate/LeftRotate@2x.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Rotate/LeftRotate@2x.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Rotate/RightRotate@2x.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Rotate/RightRotate@2x.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Rotate/RotateDownArrow.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Rotate/RotateDownArrow.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Rotate/RotateLeftArrow.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Rotate/RotateLeftArrow.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Rotate/RotateRightArrow.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Rotate/RotateRightArrow.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Rotate/RotateUpArrow.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Rotate/RotateUpArrow.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Translate/TranslateBack@2x.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Translate/TranslateBack@2x.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Translate/TranslateDown.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Translate/TranslateDown.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Translate/TranslateForward@2x.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Translate/TranslateForward@2x.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Translate/TranslateLeft@2x.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Translate/TranslateLeft@2x.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Translate/TranslateRight@2x.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Translate/TranslateRight@2x.png
+com.unity.xr.interaction.toolkit|XR Interaction Simulator/UI/Translate/TranslateUp.png|Assets/Samples/XR Interaction Toolkit/3.3.2/XR Interaction Simulator/UI/Translate/TranslateUp.png
