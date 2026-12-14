@@ -2967,6 +2967,38 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -7709377956655504049, guid: f8bcfc009b55dc04bb9fec811e51398b, type: 3}
+--- !u!1 &2000011001
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2000011002}
+  - component: {fileID: 2000011003}
+  m_Layer: 0
+  m_Name: Graffiti Session
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &2000011002
+Transform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 2000011001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 0}
+--- !u!114 &2000011003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 2000011001}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 3f146f38662b4c99ac5106ddc7c8652f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::GraffitiSession
+  overlay: {fileID: 2100000, guid: 6f3d696f7c3365846b6dc2402afb3d3e, type: 2}
+  can: {fileID: 634043921}
+  surface: {fileID: 1839799359}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -2974,3 +3006,4 @@ SceneRoots:
   - {fileID: 1496099047}
   - {fileID: 1347725836}
   - {fileID: 240403964}
+  - {fileID: 2000011002}
