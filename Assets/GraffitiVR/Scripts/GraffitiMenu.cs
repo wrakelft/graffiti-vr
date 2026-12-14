@@ -30,6 +30,7 @@ public sealed class GraffitiMenu : MonoBehaviour
     Transform head;
     Material overlay;
     Font font;
+    Texture2D star;
     bool place;
     public bool Pressed => pointers[0].Trigger.IsPressed() || pointers[1].Trigger.IsPressed();
 
@@ -38,6 +39,7 @@ public sealed class GraffitiMenu : MonoBehaviour
         colors[0] = orange;
         overlay = material;
         head = camera.transform;
+        star = Resources.Load<Texture2D>("School/Star");
         font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         panel = new GameObject("Menu Canvas", typeof(RectTransform), typeof(Canvas)).GetComponent<RectTransform>();
         panel.SetParent(transform, false);
@@ -168,6 +170,92 @@ public sealed class GraffitiMenu : MonoBehaviour
         }
         Cap(true, 270);
         Cap(false, 730);
+    }
+
+    public void School(Action<int> select, Action back)
+    {
+        Label("Школа граффити", 54, 46);
+        Label("Наберите 40 %, чтобы открыть следующий урок", 117, 29);
+        for (int i = 0; i < TrainingLesson.All.Length; i++)
+        {
+            int index = i;
+            var lesson = TrainingLesson.All[i];
+            bool unlocked = TrainingLesson.Unlocked(i);
+            int x = 196 + i % 3 * 304;
+            int y = 269 + i / 3 * 246;
+            var face = GraphicBox<Image>(lesson.Title, x, y, 282, 225, neutral);
+            if (unlocked) buttons.Add((face, face.color, () => select(index)));
+            Label($"{i + 1}   {lesson.Title}", y - 78, 28, x, 280);
+            Picture(lesson.Reference, x, y, 221, 110, unlocked ? 1f : 0.32f);
+            if (!unlocked) Label("Закрыто", y + 80, 24, x, 260);
+            else if (lesson.BestScore == 0) Label("Начать урок", y + 80, 24, x, 260);
+            else
+            {
+                Stars(TrainingLesson.Stars(lesson.BestScore), x - 49, y + 80, 29);
+                Label($"{lesson.BestScore} %", y + 80, 25, x + 65, 110);
+            }
+        }
+        Button("В главное меню", 500, 690, 540, back);
+    }
+
+    public void Briefing(TrainingLesson lesson, int number)
+    {
+        Label($"{number}   /   {lesson.Title}", 47, 42);
+        Picture(lesson.Reference, 210, 165, 312, 156);
+        Label(lesson.Task, 115, 27, 676, 578);
+        Label(lesson.MatchColors ? "Соблюдайте цвета образца" : "Любой цвет", 170, 26, 676, 575);
+        string best = lesson.BestScore == 0 ? "Первая попытка" :
+            $"Рекорд   {lesson.BestScore} %   /   {TimeText(lesson.BestTime)}";
+        Label(best, 222, 26, 676, 565);
+    }
+
+    public void Results(ExerciseProgress result, Texture2D review, float time, bool record)
+    {
+        int stars = TrainingLesson.Stars(result.Score);
+        Label($"{result.Lesson.Title}   /   {result.Score} %", 54, 43, 320, 570);
+        Stars(stars, 745, 54, 57);
+        Picture(review, 290, 249, 490, 292);
+        Label($"Заполнено   {result.Fill:F1} %", 140, 30, 751, 416);
+        Label($"За контуром   {result.Spill:F1} %", 200, 30, 751, 416);
+        Label(result.Lesson.MatchColors ? $"Верный цвет   {result.ColorAccuracy:F1} %" : "Цвет на выбор",
+            260, 29, 751, 416);
+        Label($"Время   {TimeText(time)}", 323, 29, 751, 416);
+        Label(record ? "Новый рекорд" : $"Рекорд   {result.Lesson.BestScore} %", 374, 28, 751, 416);
+        Legend("Верно", 68, ExerciseProgress.Hit);
+        Legend("Пропуск", 280, ExerciseProgress.Missing);
+        Legend("Лишнее", 514, ExerciseProgress.Excess);
+        if (result.Lesson.MatchColors) Legend("Другой цвет", 743, ExerciseProgress.Wrong);
+        string goal = stars == 3 ? "Три звезды! Попробуйте улучшить время" :
+            stars == 2 ? "До трёх звёзд нужно 82 %" :
+            stars == 1 ? "До двух звёзд нужно 65 %" : "Для первой звезды нужно 40 %";
+        Label(goal, 516, 29);
+    }
+
+    void Legend(string caption, int x, Color color)
+    {
+        GraphicBox<Image>("Marker", x, 447, 25, 25, color);
+        Label(caption, 447, 24, x + 105, 181);
+    }
+
+    public void Picture(Texture2D texture, int x, int y, int width, int height, float opacity = 1f)
+    {
+        var image = GraphicBox<RawImage>("Sample", x, y, width, height, new Color(1, 1, 1, opacity));
+        image.texture = texture;
+    }
+
+    void Stars(int count, int x, int y, int size)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            Color color = i < count ? new Color32(255, 205, 40, 255) : new Color32(100, 110, 132, 255);
+            GraphicBox<RawImage>("Star", x + (i - 1) * (size + 8), y, size, size, color).texture = star;
+        }
+    }
+
+    public static string TimeText(float seconds)
+    {
+        int value = Mathf.FloorToInt(seconds);
+        return $"{value / 60:00}:{value % 60:00}";
     }
 
     public void HandlePointers()

@@ -11,6 +11,7 @@ public sealed class PaintSurface : MonoBehaviour
     [SerializeField] Vector2 sizeInMetres = new(4.96f, 2.96f);
 
     Texture2D canvas;
+    Texture2D review;
     Material runtimeMaterial;
 
     Color32[] original;
@@ -18,20 +19,21 @@ public sealed class PaintSurface : MonoBehaviour
     public ExerciseProgress Exercise { get; private set; }
     public event System.Action FirstStroke;
 
-    public void Clear(bool exercise)
+    public void Clear(TrainingLesson lesson)
     {
         HasPaint = false;
-        if (canvas == null && !exercise) return;
+        if (canvas == null && lesson == null) return;
         if (canvas == null) InitializeCanvas();
         var pixels = canvas.GetRawTextureData<Color32>();
         pixels.CopyFrom(original);
-        if (exercise)
-        {
-            Exercise ??= new ExerciseProgress(Resolution, sizeInMetres);
-            Exercise.Reset(pixels);
-        }
-        else
+        if (lesson == null)
             Exercise = null;
+        else
+        {
+            if (Exercise?.Lesson != lesson)
+                Exercise = new ExerciseProgress(lesson, Resolution, sizeInMetres);
+            Exercise.Prepare(pixels);
+        }
         canvas.Apply(false);
     }
 
@@ -49,9 +51,11 @@ public sealed class PaintSurface : MonoBehaviour
         var spacing = Mathf.Max(1f, Mathf.Min(radius.x, radius.y) * 0.6f);
         int samples = continuous ? Mathf.Clamp(Mathf.CeilToInt(distance / spacing), 1, 96) : 1;
         var pixels = canvas.GetRawTextureData<Color32>();
+        bool painted = false;
         for (int index = 1; index <= samples; index++)
-            Stamp(pixels, Vector2.Lerp(from, to, index / (float)samples), radius, color, thin ? 4f : 2.4f);
+            painted |= Stamp(pixels, Vector2.Lerp(from, to, index / (float)samples), radius, color, thin ? 4f : 2.4f);
 
+        if (!painted) return;
         canvas.Apply(false);
         if (!HasPaint)
         {
@@ -109,8 +113,9 @@ public sealed class PaintSurface : MonoBehaviour
         surfaceRenderer.sharedMaterial = runtimeMaterial;
     }
 
-    void Stamp(NativeArray<Color32> pixels, Vector2 center, Vector2 radius, Color32 color, float falloff)
+    bool Stamp(NativeArray<Color32> pixels, Vector2 center, Vector2 radius, Color32 color, float falloff)
     {
+        bool painted = false;
         int minX = Mathf.Clamp(Mathf.FloorToInt(center.x - radius.x), 0, Resolution - 1);
         int maxX = Mathf.Clamp(Mathf.CeilToInt(center.x + radius.x), 0, Resolution - 1);
         int minY = Mathf.Clamp(Mathf.FloorToInt(center.y - radius.y), 0, Resolution - 1);
@@ -123,19 +128,31 @@ public sealed class PaintSurface : MonoBehaviour
             {
                 float dx = (x - center.x) / radius.x;
                 float distanceSquared = dx * dx + dy * dy;
-                if (distanceSquared < 1f)
+                if (distanceSquared < 1f && (Exercise == null || !Exercise.IsSample(x, y)))
                 {
+                    painted = true;
                     int index = y * Resolution + x;
                     float opacity = Mathf.Clamp01((1f - distanceSquared) * falloff) * 0.38f;
-                    Exercise?.Add(index, opacity);
+                    Exercise?.Add(index, opacity, color);
                     pixels[index] = Color32.Lerp(pixels[index], color, opacity);
                 }
             }
         }
+        return painted;
+    }
+
+    public Texture2D Review()
+    {
+        if (review == null)
+            review = new Texture2D(Resolution, Resolution, TextureFormat.RGBA32, false);
+        Exercise.WriteReview(review.GetRawTextureData<Color32>());
+        review.Apply(false);
+        return review;
     }
 
     void OnDestroy()
     {
+        Destroy(review);
         Destroy(canvas);
         Destroy(runtimeMaterial);
     }

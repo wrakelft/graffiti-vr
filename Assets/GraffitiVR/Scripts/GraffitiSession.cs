@@ -5,7 +5,7 @@ using UnityEngine.XR.Interaction.Toolkit.Locomotion;
 
 public sealed class GraffitiSession : MonoBehaviour
 {
-    enum Screen { Start, Playing, Pause, Confirm, Results }
+    enum Screen { Start, School, Playing, Pause, Confirm, Results }
     [SerializeField] Material overlay;
     [SerializeField] SprayCan can;
     [SerializeField] PaintSurface surface;
@@ -15,21 +15,17 @@ public sealed class GraffitiSession : MonoBehaviour
     SprayReticle reticle;
     GraffitiMenu menu;
     Screen screen;
-    bool exercise;
+    bool training;
+    int level;
+    bool newRecord;
+    Texture2D review;
     bool leaving;
     bool armed;
     float elapsed;
     float started = -1;
     Color orange;
 
-    string Duration
-    {
-        get
-        {
-            int seconds = Mathf.FloorToInt(elapsed);
-            return $"{seconds / 60:00}:{seconds % 60:00}";
-        }
-    }
+    TrainingLesson Lesson => TrainingLesson.All[level];
 
     void Start()
     {
@@ -68,7 +64,7 @@ public sealed class GraffitiSession : MonoBehaviour
 
     void StartClock()
     {
-        if (exercise && screen == Screen.Playing && started < 0)
+        if (training && screen == Screen.Playing && started < 0)
             started = Time.unscaledTime;
     }
 
@@ -92,6 +88,8 @@ public sealed class GraffitiSession : MonoBehaviour
         {
             if (screen == Screen.Playing || screen == Screen.Confirm) Show(Screen.Pause);
             else if (screen == Screen.Pause) Show(Screen.Playing);
+            else if (screen == Screen.School) Exit();
+            else if (screen == Screen.Start && training) OpenSchool();
             return;
         }
 
@@ -123,7 +121,7 @@ public sealed class GraffitiSession : MonoBehaviour
     void ResetWall(bool withTarget)
     {
         elapsed = 0;
-        surface.Clear(withTarget);
+        surface.Clear(withTarget ? Lesson : null);
     }
 
     void Show(Screen next)
@@ -153,7 +151,7 @@ public sealed class GraffitiSession : MonoBehaviour
 
     void Begin()
     {
-        ResetWall(exercise);
+        ResetWall(training);
         Show(Screen.Playing);
     }
 
@@ -167,6 +165,7 @@ public sealed class GraffitiSession : MonoBehaviour
     void Exit()
     {
         ResetWall(false);
+        training = false;
         Show(Screen.Start);
     }
 
@@ -175,66 +174,105 @@ public sealed class GraffitiSession : MonoBehaviour
         menu.Clear();
         if (screen == Screen.Confirm)
         {
-            menu.Label(leaving ? "В главное меню?" : exercise ? "Начать заново?" : "Очистить стену?", 190, 46);
-            menu.Label(exercise ? "Рисунок и время будут сброшены" : "Рисунок будет удалён", 300);
+            menu.Label(leaving ? "В главное меню?" : training ? "Начать заново?" : "Очистить стену?", 190, 46);
+            menu.Label(training ? "Рисунок и время будут сброшены" : "Рисунок будет удалён", 300);
             menu.Button("Отмена", 260, 490, 400, () => Show(Screen.Pause));
             menu.Button(leaving ? "Выйти" : "Очистить", 740, 490, 400, () =>
             {
                 if (leaving) Exit();
                 else
                 {
-                    ResetWall(exercise);
+                    ResetWall(training);
                     Show(Screen.Pause);
                 }
             });
             return;
         }
 
+        if (screen == Screen.School)
+        {
+            menu.School(SelectLesson, Exit);
+            return;
+        }
+
         if (screen == Screen.Results)
         {
-            menu.Label("Упражнение завершено", 95, 48);
-            menu.Label($"Заполнено   {surface.Exercise.Fill:F1} %", 220, 42);
-            menu.Label($"За контуром   {surface.Exercise.Spill:F1} %", 305, 42);
-            menu.Label($"Время   {Duration}", 390, 42);
-            menu.Label("При выходе рисунок будет очищен", 510);
-            menu.Button("Повторить", 260, 620, 410, Begin, true);
-            menu.Button("В главное меню", 740, 620, 410, Exit);
+            menu.Results(surface.Exercise, review, elapsed, newRecord);
+            menu.Button("Повторить", 270, 605, 440, Begin);
+            if (level + 1 < TrainingLesson.All.Length && TrainingLesson.Unlocked(level + 1))
+                menu.Button("Следующий урок", 730, 605, 440, () => SelectLesson(level + 1), true);
+            else
+                menu.Button("В главное меню", 730, 605, 440, Exit);
+            menu.Button("Все уроки", 500, 700, 900, OpenSchool);
             return;
         }
 
         bool start = screen == Screen.Start;
-        string mode = exercise ? "Упражнение" : "Свободное рисование";
-        menu.Label(start ? "Graffiti VR" : "Пауза  /  " + mode, 56, 44);
-        if (start)
+        if (start && training)
+            menu.Briefing(Lesson, level + 1);
+        else if (start)
         {
-            menu.Button("Свободное рисование", 270, 147, 440, () => SelectMode(false), !exercise);
-            menu.Button("Упражнение", 730, 147, 440, () => SelectMode(true), exercise);
-            menu.Label(exercise ? "Закрасьте круг, не выходя за контур" : "Рисуйте на бетонной стене", 222);
+            menu.Label("Graffiti VR", 56, 44);
+            menu.Button("Свободное рисование", 270, 147, 440, DrawPanel, true);
+            menu.Button("Школа граффити", 730, 147, 440, OpenSchool);
+            menu.Label("Рисуйте на бетонной стене", 222);
         }
         else
         {
+            string mode = training ? Lesson.Title : "Свободное рисование";
+            menu.Label("Пауза  /  " + mode, 56, 40, training ? 565 : 500, training ? 590 : 960);
             menu.Button("Продолжить", 500, 148, 900, () => Show(Screen.Playing), true);
-            menu.Label(exercise ? "Время   " + Duration : "B — вернуться к рисунку", 224);
+            if (training)
+            {
+                menu.Picture(Lesson.Reference, 157, 56, 184, 92);
+                menu.Label("Время   " + GraffitiMenu.TimeText(elapsed), 224);
+            }
+            else menu.Label("B — вернуться к рисунку", 224);
         }
         menu.Tools(can, DrawPanel);
         if (start)
         {
-            menu.Button("Начать", 500, 616, 900, Begin, true);
-            menu.Label("Grip — взять     Trigger — рисовать     B — пауза", 705, 29);
+            if (training)
+            {
+                menu.Button("Все уроки", 270, 616, 440, OpenSchool);
+                menu.Button("Начать", 730, 616, 440, Begin, true);
+                menu.Label("Образец справа на стене     B — краска и завершение", 705, 28);
+            }
+            else
+            {
+                menu.Button("Начать", 500, 616, 900, Begin, true);
+                menu.Label("Grip — взять     Trigger — рисовать     B — пауза", 705, 29);
+            }
         }
         else
         {
-            menu.Button(exercise ? "Начать заново" : "Очистить стену", 270, 605, 440, () => Confirm(false));
+            menu.Button(training ? "Начать заново" : "Очистить стену", 270, 605, 440, () => Confirm(false));
             menu.Button("В главное меню", 730, 605, 440, () => Confirm(true));
-            if (exercise && surface.HasPaint)
-                menu.Button("Завершить попытку", 500, 700, 900, () => Show(Screen.Results), true);
-            else if (exercise) menu.Label("Сначала нанесите краску", 700);
+            if (training && surface.HasPaint)
+                menu.Button("Завершить попытку", 500, 700, 900, Finish, true);
+            else if (training) menu.Label("Сначала нанесите краску", 700);
         }
     }
 
-    void SelectMode(bool selected)
+    void Finish()
     {
-        exercise = selected;
-        DrawPanel();
+        review = surface.Review();
+        newRecord = Lesson.Record(surface.Exercise.Score, elapsed);
+        Show(Screen.Results);
+    }
+
+    void OpenSchool()
+    {
+        if (screen == Screen.Results) ResetWall(false);
+        Show(Screen.School);
+    }
+
+    void SelectLesson(int index)
+    {
+        if (!TrainingLesson.Unlocked(index)) return;
+        if (screen == Screen.Results) ResetWall(false);
+        level = index;
+        training = true;
+        Show(Screen.Start);
     }
 }
