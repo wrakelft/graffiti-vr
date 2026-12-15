@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 [RequireComponent(typeof(XRGrabInteractable), typeof(Rigidbody))]
 public sealed class SprayCan : MonoBehaviour
@@ -13,6 +14,8 @@ public sealed class SprayCan : MonoBehaviour
     [SerializeField, Min(0f)] float returnDelay = 0.35f;
 
     readonly RaycastHit[] hits = new RaycastHit[16];
+    readonly InputAction rightTrigger = new(binding: "<XRController>{RightHand}/trigger");
+    SprayReticle reticle;
     XRGrabInteractable grab;
     Rigidbody body;
     Vector3 homePosition;
@@ -22,6 +25,7 @@ public sealed class SprayCan : MonoBehaviour
     bool spraying;
     InputAction freeHandPinch;
 
+    public bool TriggerHeld => rightTrigger.IsPressed();
     public bool Pinching => freeHandPinch != null && freeHandPinch.IsPressed();
     public Color PaintColor => paintColor;
     public bool Thin { get; private set; }
@@ -45,6 +49,7 @@ public sealed class SprayCan : MonoBehaviour
     void Awake()
     {
         grab = GetComponent<XRGrabInteractable>();
+        reticle = GetComponent<SprayReticle>();
         body = GetComponent<Rigidbody>();
         hiss = nozzle.gameObject.AddComponent<AudioSource>();
         hiss.playOnAwake = false;
@@ -68,6 +73,7 @@ public sealed class SprayCan : MonoBehaviour
 
     void OnEnable()
     {
+        rightTrigger.Enable();
         grab.selectEntered.AddListener(PickUp);
         grab.selectExited.AddListener(Release);
         grab.activated.AddListener(StartSpray);
@@ -76,6 +82,8 @@ public sealed class SprayCan : MonoBehaviour
 
     void OnDisable()
     {
+        rightTrigger.Disable();
+        if (reticle != null) reticle.Hide();
         grab.selectEntered.RemoveListener(PickUp);
         grab.selectExited.RemoveListener(Release);
         grab.activated.RemoveListener(StartSpray);
@@ -101,6 +109,7 @@ public sealed class SprayCan : MonoBehaviour
 
     void Release(SelectExitEventArgs _)
     {
+        if (reticle != null) reticle.Hide();
         StopSpray(null);
         StopHandInput();
         Invoke(nameof(ReturnHome), returnDelay);
@@ -117,53 +126,32 @@ public sealed class SprayCan : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!paintingAllowed) return;
-        bool previewSpray = Application.isEditor
-            && Keyboard.current != null
-            && Keyboard.current.fKey.isPressed;
+        if (!paintingAllowed || !grab.isSelected) return;
 
-        if (!grab.isSelected || (!previewSpray && !spraying
-            && !Pinching))
+        bool previewSpray = Application.isEditor && Keyboard.current != null && Keyboard.current.fKey.isPressed;
+        bool controllerSpray = grab.firstInteractorSelecting?.handedness == InteractorHandedness.Right && TriggerHeld;
+        bool pressed = spraying || controllerSpray || previewSpray || Pinching;
+        if (pressed && !hiss.isPlaying) hiss.Play();
+        if (!pressed && hiss.isPlaying) hiss.Stop();
+
+        var sprayRay = new Ray(nozzle.position, aim.position - nozzle.position);
+        bool hasHit = FirstHit(sprayRay, out var closest);
+        PaintSurface surface = null;
+        if (hasHit) closest.collider.TryGetComponent(out surface);
+
+        if (reticle != null && reticle.isActiveAndEnabled)
         {
-            if (hiss.isPlaying) hiss.Stop();
-            lastSurface = null;
-            return;
+            Vector3 point = hasHit ? closest.point : sprayRay.GetPoint(sprayRange);
+            reticle.Show(point, surface != null, pressed);
         }
 
-        if (!hiss.isPlaying) hiss.Play();
-        var direction = (aim.position - nozzle.position).normalized;
-
-        if (Camera.main is Camera previewCamera)
-        {
-            Ray viewRay = previewCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f));
-            float viewRange = sprayRange + Vector3.Distance(viewRay.origin, nozzle.position);
-
-            if (Physics.Raycast(viewRay, out RaycastHit target, viewRange,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-            {
-                direction = (target.point - nozzle.position).normalized;
-            }
-        }
-
-        int hitCount = Physics.RaycastNonAlloc(nozzle.position, direction, hits,
-            sprayRange, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-        RaycastHit closest = default;
-        float distance = float.PositiveInfinity;
-        for (int index = 0; index < hitCount; index++)
-        {
-            var candidate = hits[index];
-            if (candidate.collider.attachedRigidbody == body || candidate.distance >= distance)
-                continue;
-            closest = candidate;
-            distance = candidate.distance;
-        }
-
-        if (closest.collider == null || !closest.collider.TryGetComponent(out PaintSurface surface))
+        if (!pressed || surface == null)
         {
             lastSurface = null;
             return;
         }
 
+        float distance = closest.distance;
         Vector2 uv = closest.textureCoord;
         float radius = Mathf.Lerp(0.025f, 0.15f, distance / sprayRange);
         bool continuous = lastSurface == surface && (uv - lastUv).sqrMagnitude < 0.0225f;
@@ -172,8 +160,25 @@ public sealed class SprayCan : MonoBehaviour
         lastUv = uv;
     }
 
+    bool FirstHit(Ray ray, out RaycastHit closest)
+    {
+        int count = Physics.RaycastNonAlloc(ray, hits, sprayRange,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        closest = default;
+        float distance = float.PositiveInfinity;
+        for (int i = 0; i < count; i++)
+        {
+            var hit = hits[i];
+            if (hit.collider.attachedRigidbody == body || hit.distance >= distance) continue;
+            closest = hit;
+            distance = hit.distance;
+        }
+        return closest.collider != null;
+    }
+
     void OnDestroy()
     {
+        rightTrigger.Dispose();
         if (hiss != null) Destroy(hiss.clip);
     }
 

@@ -5,65 +5,57 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 [RequireComponent(typeof(XRGrabInteractable))]
 public sealed class SprayReticle : MonoBehaviour
 {
-  XRGrabInteractable grab;
   GameObject reticle;
+  Image dot;
+  public Material Overlay { private get; set; }
 
-  void Awake() => grab = GetComponent<XRGrabInteractable>();
-
-  void LateUpdate()
+  public void Show(Vector3 point, bool inRange, bool pressed)
   {
-    Camera view = Camera.main;
-    if (!grab.isSelected || view == null)
+    var view = Camera.main;
+    if (view == null)
     {
-      if (reticle != null)
-        reticle.SetActive(false);
-
+      Hide();
       return;
     }
+    if (reticle == null) CreateReticle(view);
 
-    if (reticle == null)
-      CreateReticle();
-
-    Ray ray = view.ViewportPointToRay(new Vector3(0.5f, 0.5f));
-    float distance = 1.2f;
-    if (Physics.Raycast(ray, out RaycastHit hit, distance,
-        Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-    {
-      distance = Mathf.Max(0.02f, hit.distance - 0.02f);
-    }
-
-    reticle.transform.SetPositionAndRotation(ray.GetPoint(distance), view.transform.rotation);
-    reticle.transform.localScale = Vector3.one * Mathf.Max(0.2f, distance) * 0.0004f;
+    var head = view.transform;
+    reticle.transform.SetPositionAndRotation(point, head.rotation);
+    float distance = Vector3.Distance(head.position, point);
+    reticle.transform.localScale = Vector3.one * (distance * 0.001f);
+    dot.color = !inRange ? new Color32(255, 164, 32, 255) :
+        pressed ? Color.white : new Color32(65, 255, 142, 255);
     reticle.SetActive(true);
   }
 
-  void CreateReticle()
+  void CreateReticle(Camera view)
   {
     reticle = new GameObject("Spray Reticle", typeof(RectTransform), typeof(Canvas));
-    reticle.layer = gameObject.layer;
-    reticle.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
-    ((RectTransform)reticle.transform).sizeDelta = new Vector2(12f, 12f);
-
-    var dot = new GameObject("Dot", typeof(RectTransform), typeof(Image));
-    dot.layer = reticle.layer;
-    dot.transform.SetParent(reticle.transform, false);
-
-    var rect = (RectTransform)dot.transform;
-    rect.anchorMin = Vector2.zero;
-    rect.anchorMax = Vector2.one;
-    rect.offsetMin = Vector2.zero;
-    rect.offsetMax = Vector2.zero;
-
-    var image = dot.GetComponent<Image>();
-    image.color = Color.white;
-    image.raycastTarget = false;
+    var canvas = reticle.GetComponent<Canvas>();
+    canvas.renderMode = RenderMode.WorldSpace;
+    canvas.worldCamera = view;
+    canvas.sortingOrder = 90;
+    ((RectTransform)reticle.transform).sizeDelta = new Vector2(16f, 16f);
+    Marker("Border", 14f).color = Color.black;
+    dot = Marker("Dot", 10f);
   }
 
-  void OnDisable()
+  Image Marker(string name, float size)
   {
-    if (reticle != null)
-      reticle.SetActive(false);
+    var image = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+    image.rectTransform.SetParent(reticle.transform, false);
+    image.rectTransform.sizeDelta = new Vector2(size, size);
+    image.material = Overlay;
+    image.raycastTarget = false;
+    return image;
   }
+
+  public void Hide()
+  {
+    if (reticle != null) reticle.SetActive(false);
+  }
+
+  void OnDisable() => Hide();
 
   void OnDestroy()
   {

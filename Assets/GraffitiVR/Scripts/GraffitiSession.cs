@@ -11,6 +11,7 @@ public sealed class GraffitiSession : MonoBehaviour
     [SerializeField] PaintSurface surface;
     readonly List<LocomotionProvider> suspended = new();
     readonly InputAction pause = new(binding: "<XRController>{RightHand}/secondaryButton");
+    readonly InputAction school = new(binding: "<XRController>{LeftHand}/secondaryButton");
     readonly InputAction move = new(binding: "<XRController>/{Primary2DAxis}", type: InputActionType.Value);
     SprayReticle reticle;
     GraffitiMenu menu;
@@ -19,20 +20,21 @@ public sealed class GraffitiSession : MonoBehaviour
     int level;
     bool newRecord;
     Texture2D review;
-    bool leaving;
+    Screen afterConfirm;
     bool armed;
+    bool schoolHeld;
+    bool pauseHeld;
     float elapsed;
     float started = -1;
-    Color orange;
 
     TrainingLesson Lesson => TrainingLesson.All[level];
 
     void Start()
     {
-        orange = can.PaintColor;
         reticle = can.GetComponent<SprayReticle>();
+        reticle.Overlay = overlay;
         menu = gameObject.AddComponent<GraffitiMenu>();
-        menu.Initialize(Camera.main, orange, overlay);
+        menu.Initialize(Camera.main, can, overlay);
         surface.FirstStroke += StartClock;
         Show(Screen.Start);
     }
@@ -40,6 +42,7 @@ public sealed class GraffitiSession : MonoBehaviour
     void OnEnable()
     {
         pause.Enable();
+        school.Enable();
         move.Enable();
         if (menu != null) Show(screen);
     }
@@ -47,6 +50,7 @@ public sealed class GraffitiSession : MonoBehaviour
     void OnDisable()
     {
         pause.Disable();
+        school.Disable();
         move.Disable();
         if (menu == null) return;
         StopClock();
@@ -59,6 +63,7 @@ public sealed class GraffitiSession : MonoBehaviour
     {
         if (surface != null) surface.FirstStroke -= StartClock;
         pause.Dispose();
+        school.Dispose();
         move.Dispose();
     }
 
@@ -82,9 +87,27 @@ public sealed class GraffitiSession : MonoBehaviour
         suspended.Clear();
     }
 
+    static bool Pressed(InputAction action, ref bool held)
+    {
+        bool pressed = action.IsPressed();
+        bool startedPress = pressed && !held;
+        held = pressed;
+        return startedPress;
+    }
+
     void Update()
     {
-        if (pause.WasPressedThisFrame())
+        bool showSchool = Pressed(school, ref schoolHeld);
+        bool togglePause = Pressed(pause, ref pauseHeld);
+
+        if (showSchool)
+        {
+            if (screen == Screen.Confirm || screen == Screen.School) menu.Open();
+            else OpenSchool();
+            return;
+        }
+
+        if (togglePause)
         {
             if (screen == Screen.Playing || screen == Screen.Confirm) Show(Screen.Pause);
             else if (screen == Screen.Pause) Show(Screen.Playing);
@@ -99,9 +122,10 @@ public sealed class GraffitiSession : MonoBehaviour
             return;
         }
 
+        menu.ShowPickupRay();
         if (suspended.Count > 0 && move.ReadValue<Vector2>().sqrMagnitude < 0.02f)
             RestoreMotion();
-        if (!armed && !menu.Pressed && !can.Pinching && !(Application.isEditor && Keyboard.current?.fKey.isPressed == true))
+        if (!armed && !menu.Pressed && !can.TriggerHeld && !can.Pinching && !(Application.isEditor && Keyboard.current?.fKey.isPressed == true))
         {
             armed = true;
             can.AllowPainting(true);
@@ -155,11 +179,23 @@ public sealed class GraffitiSession : MonoBehaviour
         Show(Screen.Playing);
     }
 
-    void Confirm(bool exit)
+    void Confirm(Screen destination)
     {
-        leaving = exit;
-        if (exit && !surface.HasPaint) Exit();
+        afterConfirm = destination;
+        if (destination != Screen.Pause && !surface.HasPaint) ApplyChoice();
         else Show(Screen.Confirm);
+    }
+
+    void ApplyChoice()
+    {
+        if (afterConfirm == Screen.Pause)
+            ResetWall(training);
+        else
+        {
+            ResetWall(false);
+            training = false;
+        }
+        Show(afterConfirm);
     }
 
     void Exit()
@@ -174,18 +210,16 @@ public sealed class GraffitiSession : MonoBehaviour
         menu.Clear();
         if (screen == Screen.Confirm)
         {
-            menu.Label(leaving ? "В главное меню?" : training ? "Начать заново?" : "Очистить стену?", 190, 46);
+            string title = afterConfirm switch
+            {
+                Screen.School => "Перейти к эскизам?",
+                Screen.Start => "В главное меню?",
+                _ => training ? "Начать заново?" : "Очистить стену?"
+            };
+            menu.Label(title, 190, 46);
             menu.Label(training ? "Рисунок и время будут сброшены" : "Рисунок будет удалён", 300);
             menu.Button("Отмена", 260, 490, 400, () => Show(Screen.Pause));
-            menu.Button(leaving ? "Выйти" : "Очистить", 740, 490, 400, () =>
-            {
-                if (leaving) Exit();
-                else
-                {
-                    ResetWall(training);
-                    Show(Screen.Pause);
-                }
-            });
+            menu.Button(afterConfirm == Screen.Pause ? "Очистить" : "Перейти", 740, 490, 400, ApplyChoice);
             return;
         }
 
@@ -213,9 +247,8 @@ public sealed class GraffitiSession : MonoBehaviour
         else if (start)
         {
             menu.Label("Graffiti VR", 56, 44);
-            menu.Button("Свободное рисование", 270, 147, 440, DrawPanel, true);
-            menu.Button("Школа граффити", 730, 147, 440, OpenSchool);
-            menu.Label("Рисуйте на бетонной стене", 222);
+            menu.Button("Рисование по эскизам   ·   Y", 500, 147, 900, OpenSchool, true);
+            menu.Label("Y на левом контроллере открывает выбор эскизов", 222, 28);
         }
         else
         {
@@ -240,17 +273,18 @@ public sealed class GraffitiSession : MonoBehaviour
             }
             else
             {
-                menu.Button("Начать", 500, 616, 900, Begin, true);
+                menu.Button("Начать свободное рисование", 500, 616, 900, Begin, true);
                 menu.Label("Grip — взять     Trigger — рисовать     B — пауза", 705, 29);
             }
         }
         else
         {
-            menu.Button(training ? "Начать заново" : "Очистить стену", 270, 605, 440, () => Confirm(false));
-            menu.Button("В главное меню", 730, 605, 440, () => Confirm(true));
+            menu.Button(training ? "Начать заново" : "Очистить стену", 270, 605, 440, () => Confirm(Screen.Pause));
+            menu.Button("В главное меню", 730, 605, 440, () => Confirm(Screen.Start));
+            menu.Button("Эскизы   ·   Y", training ? 270 : 500, 700, training ? 440 : 900, OpenSchool, !training);
             if (training && surface.HasPaint)
-                menu.Button("Завершить попытку", 500, 700, 900, Finish, true);
-            else if (training) menu.Label("Сначала нанесите краску", 700);
+                menu.Button("Завершить попытку", 730, 700, 440, Finish, true);
+            else if (training) menu.Label("Сначала нанесите краску", 700, 26, 730, 440);
         }
     }
 
@@ -263,6 +297,11 @@ public sealed class GraffitiSession : MonoBehaviour
 
     void OpenSchool()
     {
+        if (screen == Screen.Playing || screen == Screen.Pause)
+        {
+            Confirm(Screen.School);
+            return;
+        }
         if (screen == Screen.Results) ResetWall(false);
         Show(Screen.School);
     }

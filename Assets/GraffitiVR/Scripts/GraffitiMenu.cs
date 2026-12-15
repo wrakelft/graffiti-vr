@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 public sealed class GraffitiMenu : MonoBehaviour
 {
@@ -25,6 +27,9 @@ public sealed class GraffitiMenu : MonoBehaviour
     readonly Color accent = new Color32(239, 91, 23, 255);
     readonly Color neutral = new Color32(50, 59, 75, 255);
     Pointer[] pointers;
+    Pointer right;
+    NearFarInteractor rightGrab;
+    XRGrabInteractable can;
     RectTransform panel;
     RectTransform content;
     Transform head;
@@ -32,11 +37,13 @@ public sealed class GraffitiMenu : MonoBehaviour
     Font font;
     Texture2D star;
     bool place;
+    float outOfView;
     public bool Pressed => pointers[0].Trigger.IsPressed() || pointers[1].Trigger.IsPressed();
 
-    public void Initialize(Camera camera, Color orange, Material material)
+    public void Initialize(Camera camera, SprayCan sprayCan, Material material)
     {
-        colors[0] = orange;
+        colors[0] = sprayCan.PaintColor;
+        can = sprayCan.GetComponent<XRGrabInteractable>();
         overlay = material;
         head = camera.transform;
         star = Resources.Load<Texture2D>("School/Star");
@@ -54,7 +61,14 @@ public sealed class GraffitiMenu : MonoBehaviour
         var container = new GameObject("Controls", typeof(RectTransform)).GetComponent<RectTransform>();
         container.SetParent(panel, false);
         container.sizeDelta = panel.sizeDelta;
-        pointers = new[] { MakePointer("Left", Color.cyan), MakePointer("Right", Color.white) };
+        var left = MakePointer("Left", Color.cyan);
+        right = MakePointer("Right", Color.white);
+        pointers = new[] { left, right };
+
+        // The rig's far ray stays visible independently of the menu and can grab from afar.
+        var leftGrab = left.Controller?.GetComponentInChildren<NearFarInteractor>(true);
+        if (leftGrab != null) leftGrab.enableFarCasting = false;
+        rightGrab = right.Controller?.GetComponentInChildren<NearFarInteractor>(true);
         content = container;
     }
 
@@ -89,6 +103,7 @@ public sealed class GraffitiMenu : MonoBehaviour
 
     public void Open()
     {
+        right.Beam.startColor = right.Beam.endColor = right.Cursor.color;
         panel.gameObject.SetActive(true);
         place = true;
     }
@@ -97,6 +112,25 @@ public sealed class GraffitiMenu : MonoBehaviour
     {
         panel.gameObject.SetActive(false);
         foreach (var pointer in pointers) pointer.Beam.enabled = false;
+    }
+
+    public void ShowPickupRay()
+    {
+        var beam = right.Beam;
+        beam.enabled = !can.isSelected && rightGrab != null && rightGrab.isActiveAndEnabled;
+        if (!beam.enabled) return;
+
+        var controller = right.Controller;
+        var ray = new Ray(controller.position, controller.forward);
+        bool ready = rightGrab.IsHovering(can);
+        float length = 1.6f;
+        if (Physics.Raycast(ray, out var hit, length, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            length = hit.distance;
+
+        // Only the near interactor decides when Grip will succeed.
+        beam.startColor = beam.endColor = ready ? Color.green : Color.white;
+        beam.SetPosition(0, ray.origin);
+        beam.SetPosition(1, ray.GetPoint(ready ? 0.18f : length));
     }
 
     public void Clear()
@@ -174,7 +208,7 @@ public sealed class GraffitiMenu : MonoBehaviour
 
     public void School(Action<int> select, Action back)
     {
-        Label("Школа граффити", 54, 46);
+        Label("Школа граффити   /   Эскизы", 54, 44);
         Label("Наберите 40 %, чтобы открыть следующий урок", 117, 29);
         for (int i = 0; i < TrainingLesson.All.Length; i++)
         {
@@ -260,13 +294,24 @@ public sealed class GraffitiMenu : MonoBehaviour
 
     public void HandlePointers()
     {
-        if (place)
+        // The first tracked headset pose can arrive after the initial menu placement.
+        var forward = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
+        if (forward.sqrMagnitude < 0.5f) return;
+        var offset = panel.position - head.position;
+        bool lost = Vector3.Dot(forward, offset.normalized) < 0.6f ||
+                    Mathf.Abs(offset.y) > 0.65f || offset.sqrMagnitude < 0.49f || offset.sqrMagnitude > 6.25f;
+        outOfView = lost ? outOfView + Time.unscaledDeltaTime : 0f;
+        if (place || outOfView > 0.6f)
         {
-            var forward = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
-            if (forward.sqrMagnitude < 0.5f) return;
             panel.SetPositionAndRotation(head.position + forward * 1.4f - Vector3.up * 0.08f,
                 Quaternion.LookRotation(forward));
             place = false;
+            outOfView = 0f;
+            foreach (var pointer in pointers)
+            {
+                pointer.Down = null;
+                pointer.Held = pointer.Trigger.IsPressed();
+            }
         }
 
         foreach (var button in buttons) button.face.color = button.normal;
